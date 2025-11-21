@@ -43,7 +43,9 @@ func zipDir(path string) ([]byte, error) {
 		}
 		relPath := strings.TrimPrefix(filePath, path)
 		relPath = strings.TrimPrefix(relPath, "/")
-		zipFile, err := myZip.Create(relPath)
+		// we have to make sure we use / (forward slash) as path separator in the zip archive as per the spec
+		zipPath := filepath.ToSlash(relPath)
+		zipFile, err := myZip.Create(zipPath)
 		if err != nil {
 			return err
 		}
