@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/urfave/cli/v2"
 )
@@ -32,8 +31,6 @@ func zipDir(path string) ([]byte, error) {
 	buf := &bytes.Buffer{}
 	myZip := zip.NewWriter(buf)
 
-	path = strings.TrimPrefix(path, "./")
-
 	err := filepath.Walk(path, func(filePath string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
@@ -41,8 +38,10 @@ func zipDir(path string) ([]byte, error) {
 		if info.IsDir() {
 			return nil
 		}
-		relPath := strings.TrimPrefix(filePath, path)
-		relPath = strings.TrimPrefix(relPath, "/")
+		relPath, err := filepath.Rel(path, filePath)
+		if err != nil {
+			return err
+		}
 		// we have to make sure we use / (forward slash) as path separator in the zip archive as per the spec
 		zipPath := filepath.ToSlash(relPath)
 		zipFile, err := myZip.Create(zipPath)
